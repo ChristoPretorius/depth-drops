@@ -201,7 +201,11 @@ textarea:focus{border-color:var(--blue);}
 </div>
 
 <div id="tabVault" class="hidden">
-  <button class="btn-primary" style="margin-bottom:12px;" onclick="exportVault()">Export Vault to JSON</button>
+  <div style="display:flex;gap:10px;width:100%;max-width:680px;margin-bottom:12px;">
+    <button class="btn-primary" style="margin:0;flex:1;" onclick="exportVault()">Export Vault</button>
+    <button class="btn-primary" style="margin:0;flex:1;background:var(--navy);border:1px solid var(--border-blue);color:var(--blue);" onclick="document.getElementById('importFile').click()">Import Vault</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importVault(this)">
+  </div>
   <div id="vaultWrap" class="vault-wrap"></div>
   <div id="vaultDetail" class="vault-detail hidden"></div>
 </div>
@@ -356,6 +360,23 @@ function saveToVault(){
   btn.style.background = 'var(--green)';
   btn.style.color = 'white';
   setTimeout(function(){btn.textContent='Save to Vault';btn.style.background='var(--blue)';btn.style.color='var(--navy-dark)';},2000);
+}
+
+function importVault(input){
+  var file = input.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var drops = JSON.parse(e.target.result);
+      if(!Array.isArray(drops)) throw new Error('Invalid file');
+      sv(drops);
+      input.value = '';
+      alert('Imported ' + drops.length + ' drops successfully!');
+      renderVault();
+    } catch(err){ alert('Import failed: ' + err.message); }
+  };
+  reader.readAsText(file);
 }
 
 function exportVault(){
