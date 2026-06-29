@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Depth Drops</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0a1628;--navy-light:#112036;--navy-dark:#060e1a;
+  --blue:#349af8;--blue-light:#5baef9;--blue-dim:rgba(52,154,248,0.1);
+  --white:#ffffff;--off-white:#e8f2ff;--muted:#7a99bb;
+  --border:rgba(255,255,255,0.1);--border-blue:rgba(52,154,248,0.35);
+  --red:#c0392b;--green:#27ae60;--orange:#e67e22;
+}
+body{background:var(--navy-dark);color:var(--white);font-family:'Poppins',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:32px 16px;}
+.header{text-align:center;margin-bottom:24px;}
+.header h1{font-size:38px;font-weight:700;color:var(--white);}
+.header h1 span{color:var(--blue);font-style:italic;font-weight:300;}
+.header p{font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:6px;}
+.nav-tabs{display:flex;gap:4px;background:var(--navy);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:28px;width:100%;max-width:680px;}
+.nav-tab{flex:1;padding:10px;text-align:center;font-size:10px;letter-spacing:2px;color:var(--muted);cursor:pointer;border-radius:8px;transition:all 0.2s;text-transform:uppercase;border:none;background:transparent;font-family:'Poppins',sans-serif;font-weight:500;}
+.nav-tab.active{background:var(--blue);color:var(--navy-dark);}
+.phase-badge{display:inline-flex;align-items:center;gap:8px;background:var(--navy);border:1px solid var(--border-blue);border-radius:100px;padding:6px 16px;font-size:10px;letter-spacing:2px;color:var(--blue);margin-bottom:28px;font-weight:500;}
+.dot{width:6px;height:6px;background:var(--blue);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.card{width:100%;max-width:680px;background:var(--navy);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;}
+.card-label{font-size:9px;letter-spacing:3px;color:var(--blue);text-transform:uppercase;margin-bottom:12px;font-weight:600;}
+textarea{width:100%;background:var(--navy-dark);border:1px solid var(--border);border-radius:10px;color:var(--white);font-family:'Poppins',sans-serif;font-size:17px;font-style:italic;font-weight:300;padding:18px;resize:none;outline:none;line-height:1.6;transition:border-color 0.2s;min-height:80px;}
+textarea::placeholder{color:rgba(255,255,255,0.2);}
+textarea:focus{border-color:var(--blue);}
+.btn-primary{width:100%;max-width:680px;background:var(--blue);color:var(--navy-dark);border:none;border-radius:10px;padding:15px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;transition:background 0.2s;margin-bottom:16px;text-transform:uppercase;}
+.btn-primary:hover{background:var(--blue-light);}
+.question-block{margin-bottom:20px;}
+.question-block label{display:block;font-size:10px;font-weight:600;color:var(--blue);margin-bottom:7px;letter-spacing:1px;text-transform:uppercase;}
+.question-block textarea{font-style:normal;font-size:13px;font-weight:400;min-height:64px;}
+.progress-bar{width:100%;max-width:680px;height:3px;background:var(--border);border-radius:100px;margin-bottom:24px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--blue);border-radius:100px;}
+.display-thought{font-style:italic;font-size:17px;color:var(--blue-light);margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border);font-weight:300;}
+.score-card{width:100%;max-width:680px;background:var(--navy);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:16px;}
+.total-score-wrap{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.total-score-label{font-size:10px;letter-spacing:3px;color:var(--blue);text-transform:uppercase;font-weight:600;}
+.total-score-num{font-size:48px;font-weight:700;}
+.score-row{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.score-row-label{font-size:12px;color:var(--muted);width:150px;flex-shrink:0;}
+.score-bar-wrap{flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:100px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:100px;transition:width 1s ease;}
+.score-row-num{font-size:11px;width:36px;text-align:right;font-weight:600;}
+.warning-banner{width:100%;max-width:680px;border-radius:12px;padding:18px 22px;margin-bottom:16px;}
+.warning-banner.warn{background:rgba(230,126,34,0.1);border:1px solid var(--orange);}
+.warning-banner.danger{background:rgba(192,57,43,0.1);border:1px solid var(--red);}
+.warning-banner.safe{background:rgba(39,174,96,0.1);border:1px solid var(--green);}
+.warn-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;font-weight:700;}
+.warn-body{font-size:13px;color:#ccc;line-height:1.7;font-weight:300;}
+.strengthen-list{margin-top:10px;list-style:none;}
+.strengthen-list li{font-size:13px;color:#ccc;line-height:1.7;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;gap:10px;font-weight:300;}
+.strengthen-list li::before{content:"to";color:var(--blue);flex-shrink:0;}
+.scripture-block{background:var(--blue-dim);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:14px 18px;margin:10px 0;}
+.scripture-ref{font-size:10px;letter-spacing:2px;color:var(--blue);margin-bottom:6px;font-weight:600;text-transform:uppercase;}
+.scripture-text{font-style:italic;font-size:13px;color:var(--off-white);line-height:1.6;font-weight:300;}
+.output-section{width:100%;max-width:680px;}
+.output-block{background:var(--navy);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:16px;}
+.out-label{font-size:9px;letter-spacing:3px;color:var(--blue);text-transform:uppercase;margin-bottom:14px;font-weight:600;}
+.principle-name{font-size:26px;font-weight:700;color:var(--white);line-height:1.2;}
+.output-text{font-size:13px;color:var(--muted);line-height:1.8;white-space:pre-wrap;font-weight:300;}
+.reel-script{font-size:14px;color:var(--white);line-height:1.9;white-space:pre-wrap;font-weight:300;}
+.btn-row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.copy-btn{background:transparent;border:1px solid var(--border);color:var(--blue);border-radius:8px;padding:8px 14px;font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:2px;cursor:pointer;transition:all 0.2s;text-transform:uppercase;font-weight:600;}
+.copy-btn:hover{border-color:var(--blue);background:var(--blue-dim);}
+.save-btn{background:var(--blue);border:none;color:var(--navy-dark);font-family:'Poppins',sans-serif;font-size:12px;letter-spacing:2px;cursor:pointer;font-weight:700;text-transform:uppercase;border-radius:10px;padding:14px;width:100%;max-width:680px;margin-bottom:12px;display:block;}
+.save-btn:hover{background:var(--blue-light);}
+.reset-btn{width:100%;max-width:680px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:13px;font-family:'Poppins',sans-serif;font-size:13px;cursor:pointer;margin-top:8px;}
+.reset-btn:hover{border-color:var(--muted);color:var(--white);}
+.loading{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0;color:var(--muted);font-size:11px;letter-spacing:3px;text-align:center;text-transform:uppercase;}
+.spinner{width:30px;height:30px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hidden{display:none;}
+.drop-counter{font-size:11px;color:var(--muted);text-align:center;margin-bottom:20px;letter-spacing:2px;text-transform:uppercase;}
+.vault-wrap{width:100%;max-width:680px;}
+.vault-empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase;line-height:2;}
+.vault-stats{display:flex;gap:12px;margin-bottom:20px;}
+.vault-stat{flex:1;background:var(--navy);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;}
+.vault-stat-num{font-size:28px;font-weight:700;color:var(--blue);}
+.vault-stat-lbl{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:4px;text-transform:uppercase;}
+.vault-item{background:var(--navy);border:1px solid var(--border);border-radius:14px;padding:20px 22px;margin-bottom:12px;cursor:pointer;transition:border-color 0.2s;}
+.vault-item:hover{border-color:var(--blue);}
+.vi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.vi-name{font-size:17px;font-weight:700;color:var(--white);}
+.vi-score{font-size:13px;font-weight:700;flex-shrink:0;}
+.vi-thought{font-size:12px;color:var(--muted);margin-top:6px;font-style:italic;line-height:1.5;font-weight:300;}
+.vi-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.vi-tag{font-size:9px;letter-spacing:1px;color:var(--muted);background:var(--navy-dark);border-radius:6px;padding:3px 8px;text-transform:uppercase;}
+.vault-detail{width:100%;max-width:680px;}
+.back-btn{background:transparent;border:none;color:var(--blue);font-size:10px;letter-spacing:2px;cursor:pointer;margin-bottom:20px;display:flex;align-items:center;gap:6px;padding:0;font-family:inherit;font-weight:600;text-transform:uppercase;}
+.del-btn{background:transparent;border:1px solid var(--red);color:var(--red);border-radius:8px;padding:10px 14px;font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:2px;cursor:pointer;text-transform:uppercase;font-weight:600;width:100%;margin-top:8px;}
+.gt-bar{width:100%;max-width:680px;background:var(--blue-dim);border:1px solid var(--border-blue);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.gt-dots{display:flex;gap:5px;}
+.gt-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.1);}
+.gt-dot.filled{background:var(--blue);}
+.gt-dot.done{background:var(--green);}
+.error-banner{width:100%;max-width:680px;background:rgba(192,57,43,0.1);border:1px solid var(--red);border-radius:12px;padding:18px 22px;margin-bottom:16px;font-size:13px;color:#e57373;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Depth <span>Drops</span></h1>
+  <p>Wisdom is like a deep well</p>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" id="tab-drop" onclick="switchTab('drop')">+ New Drop</button>
+  <button class="nav-tab" id="tab-vault" onclick="switchTab('vault')">The Vault</button>
+</div>
+
+<div id="tabDrop">
+  <div class="phase-badge"><div class="dot"></div>Phase 1 - The Drop</div>
+
+  <div id="step1">
+    <div class="card">
+      <div class="card-label">01 - The Raw Thought</div>
+      <textarea id="rawThought" placeholder="Type your one-liner here..." rows="3"></textarea>
+    </div>
+    <button class="btn-primary" onclick="goAuth()">Authenticate This Principle</button>
+  </div>
+
+  <div id="step2" class="hidden">
+    <div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div>
+    <div class="card">
+      <div class="card-label">02 - Authentication Questions</div>
+      <div class="display-thought" id="displayThought"></div>
+      <div class="question-block">
+        <label>Q1 - Context: What were you doing when this hit you?</label>
+        <textarea id="q1" placeholder="e.g. I was coaching a CEO..."></textarea>
+      </div>
+      <div class="question-block">
+        <label>Q2 - Is there a story behind this?</label>
+        <textarea id="q2" placeholder="e.g. I remember sitting with a client in 2019..."></textarea>
+      </div>
+      <div class="question-block">
+        <label>Q3 - Did someone teach you this, or your own experience?</label>
+        <textarea id="q3" placeholder="e.g. My mentor always said... / I figured this out when..."></textarea>
+      </div>
+      <div class="question-block">
+        <label>Q4 - What year or season of your life?</label>
+        <textarea id="q4" placeholder="e.g. 2008, when I was rebuilding after..."></textarea>
+      </div>
+      <div class="question-block">
+        <label>Q5 - What else did you learn from that person or moment?</label>
+        <textarea id="q5" placeholder="e.g. That was also when I learned..."></textarea>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="runAuth()">Run Authentication</button>
+  </div>
+
+  <div id="loadingState" class="hidden">
+    <div class="loading"><div class="spinner"></div><span>Drawing from the well...</span></div>
+  </div>
+
+  <div id="step3" class="hidden">
+    <div class="score-card">
+      <div class="card-label">03 - Authentication Score</div>
+      <div class="total-score-wrap">
+        <div>
+          <div class="total-score-label">Total Authenticated</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:300;" id="scoreVerdict"></div>
+        </div>
+        <div class="total-score-num" id="totalScore">-</div>
+      </div>
+      <div id="scoreBars"></div>
+    </div>
+    <div id="warningBlock" class="hidden"></div>
+    <div id="scriptureBlock" class="hidden">
+      <div class="output-block">
+        <div class="out-label">Scripture Alignment - NASB and NKJV</div>
+        <div id="scriptureContent"></div>
+        <div id="scriptureNote" style="font-size:13px;color:var(--muted);line-height:1.7;margin-top:10px;font-weight:300;"></div>
+      </div>
+    </div>
+    <div class="output-section">
+      <div class="output-block">
+        <div class="out-label">Principle Name</div>
+        <div class="principle-name" id="outName">-</div>
+      </div>
+      <div class="output-block">
+        <div class="out-label">The Authenticated Principle</div>
+        <div class="output-text" id="outPrinciple">-</div>
+        <div class="btn-row"><button class="copy-btn" onclick="copyEl('outPrinciple',this)">Copy</button></div>
+      </div>
+      <div class="output-block">
+        <div class="out-label">Reel Script - 60 Seconds</div>
+        <div class="reel-script" id="outReel">-</div>
+        <div class="btn-row"><button class="copy-btn" onclick="copyEl('outReel',this)">Copy Script</button></div>
+      </div>
+      <div class="drop-counter" id="outDropNum"></div>
+    </div>
+    <button class="save-btn" id="saveBtn" onclick="saveToVault()">Save to Vault</button>
+    <button class="reset-btn" onclick="resetAll()">+ Drop a New Principle</button>
+  </div>
+</div>
+
+<div id="tabVault" class="hidden">
+  <button class="btn-primary" style="margin-bottom:12px;" onclick="exportVault()">Export Vault to JSON</button>
+  <div id="vaultWrap" class="vault-wrap"></div>
+  <div id="vaultDetail" class="vault-detail hidden"></div>
+</div>
+
+<script>
+(function seedVault(){
+  try{
+    var existing = JSON.parse(localStorage.getItem('ddv')||'[]');
+    if(existing.length > 0) return;
+    var drops = [
+      {id:1748995200001,dropNum:1,date:"4 Jun 2026",rawThought:"Life is great, we just sometimes seem to miss the great moments.",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:82,realWorldProof:88,biblicalAlignment:78,originality:85,relevance:90},totalScore:84.6,verdict:"This principle is publication-ready. It carries the weight of lived pain and the clarity of hard-won perspective.",strengtheningTips:[],scripture:[{reference:"Lamentations 3:22-23",translation:"NASB",verse:"The LORD'S lovingkindnesses indeed never cease, for His compassions never fail. They are new every morning; great is Your faithfulness.",alignmentNote:"Jeremiah writes this in the aftermath of Jerusalem's destruction — active grief, not theoretical suffering. His conclusion is not that life was fair, but that God's faithfulness outlasts the moment. This aligns directly with Christo's insight: the great is always present even when the moment feels catastrophic. No theological conflict detected."},{reference:"Numbers 23:19",translation:"NKJV",verse:"God is not a man, that He should lie, nor a son of man, that He should repent. Has He said, and will He not do? Or has He spoken, and will He not make it good?",alignmentNote:""},{reference:"Ecclesiastes 3:1",translation:"NASB",verse:"There is an appointed time for everything. And there is a time for every event under heaven.",alignmentNote:""}],principleName:"The Presence Principle",authenticatedPrinciple:"Life is not withholding greatness from you. You are standing inside it, looking past it. The problem is rarely the absence of good — it is the absence of attention. In 2007, sitting alone at a desk, recently heartbroken, convinced the world had moved on without me, I was wrong about what I was experiencing. I thought I was in a season of loss. I was actually in a season of formation. I could not see it because pain had narrowed my field of vision to everything I did not have. The great moment was happening. I just was not in it. This is the quiet tragedy of comparison: it does not just make you ungrateful, it makes you absent. And here is the theological edge that sharpened this for me later — when God speaks something over your life and it does not happen on schedule, that silence is not His failure. It is someone else's disobedience, or your own wrong timing, or both. If God told someone to meet you at an intersection at 9am and they do not show up, their absence does not cancel the appointment — it cancels their assignment in it. His word stands. And sometimes, the most faith-filled thing you can do is leave the intersection and keep moving. Greatness is not behind you at that corner. It is ahead of you on the road.",reelScript:"HOOK: Life is not the problem — your attention is. TRUTH: Life is great. We just keep missing the great moments because we are too busy cataloguing what we lost to notice what we are standing inside of. PROOF: In 2007, I was sitting alone in my childhood bedroom, freshly heartbroken, convinced I was falling behind. I was comparing my private pain to everyone else's public highlight. But that room — that quiet, uncomfortable, character-building room — was one of the most formative moments of my life. I could not see it because I was not present to it. CHALLENGE: What great moment are you standing inside of right now that your pain, your comparison, or your impatience will not let you see? CLOSE: Stop waiting for life to get great. It already is. Your only job is to show up to it. If this hit you, follow for more — new content every week.",dropInsight:"God's faithfulness is not measured by whether people obey His instructions on your behalf. When someone fails to show up at the intersection He appointed, that is their disobedience — not His absence. His word still stands. Leave the intersection. The promise travels with you.",category:"Faith",threadSuggestion:"Presence and Attention"},
+      {id:1748995200002,dropNum:2,date:"4 Jun 2026",rawThought:"I serve the saviour, I'm not the saviour",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:88,realWorldProof:92,biblicalAlignment:90,originality:85,relevance:94},totalScore:89.8,verdict:"This principle is publication-ready. It is emotionally grounded, theologically sound, and culturally urgent.",strengtheningTips:[],scripture:[{reference:"Philippians 2:12",translation:"NASB",verse:"So then, my beloved, just as you have always obeyed, not as in my presence only, but now much more in my absence, work out your own salvation with fear and trembling.",alignmentNote:"Direct alignment. Paul's imperative places the responsibility of spiritual formation on the individual, not their pastor or leader. This validates Christo's core argument: every person carries their own weight before God. The leader is not the mediator of another's salvation."},{reference:"Galatians 6:5",translation:"NKJV",verse:"For each one shall bear his own load.",alignmentNote:""}],principleName:"The Saviour Boundary",authenticatedPrinciple:"You serve the Saviour. You are not the Saviour. Every person you lead must ultimately stand before God on their own two feet — and so must you. The moment you make yourself indispensable to everyone else's journey, you have not expanded your calling, you have abandoned your limits. God never asked you to be everywhere. He asked you to be faithful. Faithful to Him, faithful to your family, faithful to the people He has specifically assigned to your care — not every person in every season at every hour. That kind of running is not anointing. It is avoidance dressed in ministry clothes. Depletion is not a badge of honour. It is a warning. When Christo finally stopped running long enough to sit with God, the answer did not come as a rebuke. It came as a reminder — quiet, firm, clarifying. You are not Him. And that is not a failure. That is the foundation. Your family does not need a hero. They need a present father, a present husband, a present man. Your church does not need a saviour. They already have one. Your job is to point — not to carry the entire weight of a world that belongs to Him.",reelScript:"HOOK: I was running at a hundred miles an hour — and slowly dying doing it.\n\nTRUTH: Here is what God showed me in one of the hardest seasons of my life — I serve the Saviour. I am not the Saviour.\n\nPROOF: It was after COVID. I had done funeral after funeral. People were broken, empty, desperate — and I tried to be there for every single one of them, every single time. But something was draining out of me — not all at once — a little every day. Until I finally sat with God and asked Him what was happening. And He reminded me — He never asked me to be Him.\n\nCHALLENGE: Who told you that your depletion was devotion — because I want you to find that scripture.\n\nCLOSE: God does not need your burnout. He needs your obedience. Work out your own salvation — and let others do the same.\n\nCTA: If you lead people and you are running on empty right now — share this. Someone needs the permission to stop.",dropInsight:"Depletion dressed in ministry clothes is still depletion. God did not call you to be everyone's everything — He already sent someone for that job, and it was not you.",category:"Faith",threadSuggestion:"Boundary and Calling"},
+      {id:1748995200003,dropNum:3,date:"4 Jun 2026",rawThought:"Your friends will either take you up in life or pull your down. You should rather pull them up",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:88,realWorldProof:92,biblicalAlignment:90,originality:78,relevance:95},totalScore:89,verdict:"This principle is publication-ready. It carries authentic personal weight, multi-generational validation, and deep biblical roots.",strengtheningTips:[],scripture:[{reference:"Proverbs 13:20",translation:"NASB",verse:"One who walks with wise people will be wise, but a companion of fools will suffer harm.",alignmentNote:"Direct alignment with the core principle. The verse validates the foundational warning that companionship shapes destiny, supporting both the father's counsel and the elevator metaphor. No conflict detected."},{reference:"1 Corinthians 15:33",translation:"NKJV",verse:"Do not be deceived: 'Evil company corrupts good habits.'",alignmentNote:""},{reference:"Galatians 6:1",translation:"NASB",verse:"Brothers and sisters, even if a person is caught in any wrongdoing, you who are spiritual are to restore such a person in a spirit of gentleness; each one looking to yourself, so that you are not tempted as well.",alignmentNote:""}],principleName:"The Elevator Principle",authenticatedPrinciple:"Your friends function like elevator buttons: they are always moving you either upward or downward. The immature response is to simply ride. The mediocre response is to exit. The leadership response is to press the button for someone else's next floor. You were never just a passenger. You were always called to be the one who presses up.",reelScript:"HOOK: The most important leadership decision you will ever make is not about your career. It is about who is in the room with you. TRUTH: Your friends are like the buttons in an elevator. They will take you up or pull you down. There is no standing still. PROOF: In 1997, my father sat me down on my bed and said, 'Son, I am hearing things I do not like.' He was not angry. He was precise. He told me that friends will either lift you or drag you, and that I had a third option: lead them up instead. I did not fully understand it then. I understand it now. That one conversation in a bedroom in South Africa shaped twenty years of leadership thinking. CHALLENGE: Who in your life right now are you riding with, and who are you actually lifting? CLOSE: Stop choosing your circle only for where they can take you. Start choosing your circle for who you are willing to become for them. CTA: If this landed, share it with the one person in your life who needs to hear it today.",dropInsight:"The most underrated leadership skill is not choosing the right mentors. It is becoming the right friend. Your father understood in 1997 what most leadership books still miss in 2025: influence is not about proximity to greatness. It is about choosing to press up for someone else, even when the easier move is to let them go.",category:"Leadership",threadSuggestion:"Influence and Circle"},
+      {id:1748995200004,dropNum:4,date:"4 Jun 2026",rawThought:"Is that what you want? The power of words.",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:88,realWorldProof:95,biblicalAlignment:90,originality:82,relevance:92},totalScore:89,verdict:"This principle is publication ready. The lived experience is visceral and memorable, the theological grounding is solid.",strengtheningTips:[],scripture:[{reference:"Proverbs 18:21",translation:"NASB",verse:"Death and life are in the power of the tongue, and those who love it will eat its fruit.",alignmentNote:"Direct alignment. This verse is the biblical backbone of the entire principle. The phrase 'eat its fruit' reinforces Christo's insight that the consequences are not immediate but ripen over time, making a single spoken word a seed with a long harvest cycle. No conflict with the narrative."},{reference:"Matthew 12:37",translation:"NKJV",verse:"For by your words you will be justified, and by your words you will be condemned.",alignmentNote:""},{reference:"Numbers 14:28",translation:"NASB",verse:"Say to them, 'As I live,' says the LORD, 'just as you have spoken in My hearing, so I will do to you.'",alignmentNote:""}],principleName:"The Confession Debt",authenticatedPrinciple:"One unguarded word spoken in a weak moment can open an account you will spend years trying to close. What you agree with out loud, you invite in for the long stay.",reelScript:"The most dangerous moment in your life is not when the enemy attacks. It is when you agree with him out loud. Years ago, standing in my father's garden, I told him a spirit of tiredness had come upon me. I was exhausted, I wanted to be understood, and I named what I felt. My father looked at me with alarm and said, no, do not say things like that. I thought he was overreacting. He was not. What followed was two years of worsening exhaustion, and the turning point was not a prayer meeting or a doctor's appointment. It was the moment I stopped agreeing with what I had spoken into existence. Proverbs 18:21 says that death and life are in the power of the tongue. Not a little power. Not some influence. Power. Here is the question you need to sit with today: what have you been confessing that you have been calling honesty, but is actually an agreement? One moment of careless confession can create a problem that takes multiple intentional moments over time to dismantle. Your words are not neutral. They are not venting. They are votes for the version of your life you are about to live. Choose wisely. Follow for more principles that will make you think twice before you speak once.",dropInsight:"It took one sentence to open the door and two years of changed confession to close it. Your mouth is not a pressure valve. It is a gate.",category:"Faith",threadSuggestion:"Words and Confession"},
+      {id:1748995200005,dropNum:5,date:"4 Jun 2026",rawThought:"Just because it doesn't kill us initially doesn't mean it won't eventually",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:82,realWorldProof:91,biblicalAlignment:78,originality:80,relevance:88},totalScore:83.8,verdict:"A sharp, culturally relevant insight that exposes the dangerous comfort of delayed consequences.",strengtheningTips:[],scripture:[{reference:"Galatians 6:7-8",translation:"NASB",verse:"Do not be deceived, God is not mocked; for whatever a man sows, this he will also reap. For the one who sows to his own flesh will from the flesh reap corruption, but the one who sows to the Spirit will from the Spirit reap eternal life.",alignmentNote:"Perfect alignment. Paul's sowing-and-reaping principle is the theological backbone of this insight — the harvest is always delayed from the planting, but it is never cancelled. The delay is not a pardon."},{reference:"Ecclesiastes 8:11",translation:"NKJV",verse:"Because the sentence against an evil work is not executed speedily, therefore the heart of the sons of men is fully set in them to do evil.",alignmentNote:""}],principleName:"The Slow Kill Principle",authenticatedPrinciple:"Delayed consequences are not cancelled consequences. When the penalty is postponed, human nature treats the postponement as permission. Society has confused survival with safety, and silence from God with approval from God. The cigarette does not spare the smoker — it simply schedules the debt. Every pattern of destruction follows the same contract: the terms are hidden, the payment is compulsory, and the interest compounds silently. We have not escaped the consequence. We have simply not yet arrived at it.",reelScript:"HOOK: The cigarette did not lie to you — it just did not tell you when. TRUTH: Delayed consequences are not cancelled consequences — they are compounding ones. PROOF: Solomon wrote it three thousand years ago: because judgment is not immediate, the human heart grows bold in its wrong. We see it everywhere — the unhealthy eating, the affairs, the children never taught to respect authority. Nobody stops because nobody drops. The damage is real; the bill simply has not arrived yet. CHALLENGE: What if you stopped measuring danger by how quickly it hurts you, and started measuring it by where it is taking you? CLOSE: Survival is not the same as safety. God is not mocked — the harvest always comes. START TODAY: Follow Christo for leadership truth that hits before the consequence does.",dropInsight:"Delayed consequences are not cancelled consequences — they are simply scheduled debts you have not yet been handed the invoice for.",category:"Life",threadSuggestion:"Consequence and Harvest"},
+      {id:1748995200006,dropNum:6,date:"5 Jun 2026",rawThought:"Don't reciet the message only, live out the concept",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:88,realWorldProof:92,biblicalAlignment:90,originality:78,relevance:95},totalScore:89,verdict:"This principle is publication-ready. It is grounded in lived leadership experience, tightly aligned with Scripture.",strengtheningTips:[],scripture:[{reference:"James 1:22",translation:"NASB",verse:"But prove yourselves doers of the word, and not merely hearers who delude themselves.",alignmentNote:"James 1:22 confronts the self-deception of passive reception. It aligns perfectly with the core tension: people who hear the roadmap but refuse to walk it are not just stagnant — they are deceived. The broader context (James 1:19–27) frames this within wisdom, humility, and practical obedience, which strengthens the leadership application."},{reference:"Matthew 7:24-26",translation:"NKJV",verse:"Therefore whoever hears these sayings of Mine, and does them, I will liken him to a wise man who built his house on the rock... But everyone who hears these sayings of Mine, and does not do them, will be like a foolish man who built his house on the sand.",alignmentNote:""}],principleName:"The Embodiment Gap",authenticatedPrinciple:"Reciting the message is not the same as living the mandate. Many want the results of transformation without submitting to the process that produces it. The gap between knowing and becoming is not closed by repetition — it is closed by obedience, introspection, and the daily decision to do the work.",reelScript:"Most people want the crown without carrying the cross of the process. Here is the truth: reciting a message is not the same as becoming the message. I have sat with leaders, handed them the roadmap, walked them through every step — and watched them memorize the words while avoiding the work. They wanted what I carried without being willing to be changed by what it cost me. The result? They received neither the process nor the prize. Scripture is clear — do not be a hearer only, deceiving yourself. The Word was never meant to be quoted; it was meant to be embodied. So here is the question I want to leave with you: Are you reciting the principle, or are you actually living it? Because information without transformation is just noise. Stop performing the message. Become it. Follow for more unfiltered leadership truth.",dropInsight:"You cannot transmit what you have not transformed into. The message only travels as far as your obedience carries it.",category:"Leadership",threadSuggestion:"Embodiment and Process"},
+      {id:1748995200007,dropNum:7,date:"5 Jun 2026",rawThought:"Don't let players that played the whole year sit out in the big moment on the big stage",q1:"",q2:"",q3:"",q4:"",q5:"",scores:{coherence:82,realWorldProof:90,biblicalAlignment:78,originality:85,relevance:88},totalScore:85,verdict:"This principle lands with real weight. The cricket story is vivid, personal, and universally relatable.",strengtheningTips:[],scripture:[{reference:"1 Corinthians 12:21-22",translation:"NASB",verse:"And the eye cannot say to the hand, 'I have no need of you'; or again the head to the feet, 'I have no need of you.' On the contrary, it is much truer that the members of the body which seem to be weaker are necessary.",alignmentNote:"Paul's body-of-Christ metaphor directly confronts the leadership error at the heart of this principle. Those who carried the team through the season, the so-called weaker or less visible members, were treated as expendable at the moment of greatest need. This verse indicts that posture directly. No conflict with the principle."},{reference:"Proverbs 11:2",translation:"NKJV",verse:"When pride comes, then comes shame; but with the humble is wisdom.",alignmentNote:""}],principleName:"The Bench Betrayal",authenticatedPrinciple:"You can choose your team, but how you treat the people who got you there will determine whether what you are building has a future. Loyalty is not just a feeling — it is a leadership discipline. The moment you win by abandoning those who carried the weight, you have already started losing something you cannot see yet.",reelScript:"HOOK: You won the championship, but you just lost your team. TRUTH: Winning is not just about the scoreboard — it is about the people standing next to you when the final whistle blows and whether they actually want to be there. PROOF: My brother's cricket team fought through an entire season without their best players, who had moved up to the first team. They made the finals. Then the coach brought those players back for the final without a single conversation with the boys who bled for every game that got them there. They won the league. Three of those faithful players could not celebrate. Not because they lost — because of how they were treated. CHALLENGE: If the people who carried you to this moment are not in the room where you make the decisions that affect them, what exactly are you building? CLOSE: A real leader does not just manage a team — they honour the journey every person took to get there. Because you can replace a player on a team, but you cannot replace what trust, once broken, takes with it. Build with honour. Lead like it costs you something. Because it does.",dropInsight:"Winning is not everything — but how you win is the only thing that reveals who you actually are as a leader.",category:"Leadership",threadSuggestion:"Honour and Loyalty"}
+    ];
+    localStorage.setItem('ddv', JSON.stringify(drops));
+  } catch(e){ console.error('Seed error:', e); }
+})();
+
+var cur = null;
+function gv(){try{return JSON.parse(localStorage.getItem('ddv')||'[]');}catch(e){return[];}}
+function sv(v){localStorage.setItem('ddv',JSON.stringify(v));}
+function show(id){document.getElementById(id).classList.remove('hidden');}
+function hide(id){document.getElementById(id).classList.add('hidden');}
+function col(v){return v>=75?'var(--green)':v>=50?'var(--orange)':'var(--red)';}
+
+function switchTab(t){
+  document.getElementById('tab-drop').classList.toggle('active',t==='drop');
+  document.getElementById('tab-vault').classList.toggle('active',t==='vault');
+  document.getElementById('tabDrop').classList.toggle('hidden',t!=='drop');
+  document.getElementById('tabVault').classList.toggle('hidden',t!=='vault');
+  if(t==='vault')renderVault();
+}
+
+function goAuth(){
+  var raw = document.getElementById('rawThought').value.trim();
+  if(!raw){alert('Type your one-liner first.');return;}
+  document.getElementById('displayThought').textContent = '"' + raw + '"';
+  hide('step1');
+  show('step2');
+}
+
+function runAuth(){
+  var raw = document.getElementById('rawThought').value.trim();
+  var q1 = document.getElementById('q1').value.trim();
+  if(!q1){alert('Please answer at least Q1.');return;}
+  var q2 = document.getElementById('q2').value.trim();
+  var q3 = document.getElementById('q3').value.trim();
+  var q4 = document.getElementById('q4').value.trim();
+  var q5 = document.getElementById('q5').value.trim();
+  hide('step2');
+  show('loadingState');
+  var vault = gv();
+  var dn = vault.length + 1;
+
+  fetch('/api/authenticate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ raw: raw, q1: q1, q2: q2, q3: q3, q4: q4, q5: q5, dropNum: dn })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(p){
+    if(p.error) throw new Error(p.error);
+
+    cur = {id:Date.now(),dropNum:dn,date:new Date().toLocaleDateString('en-ZA',{day:'numeric',month:'short',year:'numeric'}),rawThought:raw,q1:q1,q2:q2,q3:q3,q4:q4,q5:q5,scores:p.scores,totalScore:p.totalScore,verdict:p.verdict,strengtheningTips:p.strengtheningTips,scripture:p.scripture,principleName:p.principleName,authenticatedPrinciple:p.authenticatedPrinciple,reelScript:p.reelScript,dropInsight:p.dropInsight,category:p.category||'General',threadSuggestion:p.threadSuggestion||null};
+
+    var se = document.getElementById('totalScore');
+    se.textContent = p.totalScore + '%';
+    se.style.color = col(p.totalScore);
+    document.getElementById('scoreVerdict').textContent = p.verdict || '';
+
+    var dims = [{k:'coherence',l:'Logical Coherence'},{k:'realWorldProof',l:'Real-World Proof'},{k:'biblicalAlignment',l:'Biblical Alignment'},{k:'originality',l:'Originality / Voice'},{k:'relevance',l:'Relevance Today'}];
+    document.getElementById('scoreBars').innerHTML = dims.map(function(d){
+      var v = p.scores[d.k]||0;
+      return '<div class="score-row"><div class="score-row-label">'+d.l+'</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:'+v+'%;background:'+col(v)+';"></div></div><div class="score-row-num" style="color:'+col(v)+'">'+v+'%</div></div>';
+    }).join('');
+
+    var wb = document.getElementById('warningBlock');
+    if(p.totalScore>=75){
+      wb.className='warning-banner safe';
+      wb.innerHTML='<div class="warn-title" style="color:var(--green)">Authenticated - Ready to Publish</div><div class="warn-body">This principle is strong, coherent, grounded, and aligns with Scripture.</div>';
+    } else if(p.totalScore>=50){
+      wb.className='warning-banner warn';
+      wb.innerHTML='<div class="warn-title" style="color:var(--orange)">Needs Strengthening</div><div class="warn-body"><ul class="strengthen-list">'+(p.strengtheningTips||[]).map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul></div>';
+    } else {
+      wb.className='warning-banner danger';
+      wb.innerHTML='<div class="warn-title" style="color:var(--red)">Not Ready</div><div class="warn-body"><ul class="strengthen-list">'+(p.strengtheningTips||[]).map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul></div>';
+    }
+    show('warningBlock');
+
+    if(p.scripture && p.scripture.length){
+      document.getElementById('scriptureContent').innerHTML = p.scripture.map(function(v){
+        return '<div class="scripture-block"><div class="scripture-ref">'+v.reference+' - '+v.translation+'</div><div class="scripture-text">'+v.verse+'</div></div>';
+      }).join('');
+      document.getElementById('scriptureNote').textContent = (p.scripture[0]&&p.scripture[0].alignmentNote)||'';
+      show('scriptureBlock');
+    }
+
+    document.getElementById('outName').textContent = p.principleName;
+    document.getElementById('outPrinciple').textContent = p.authenticatedPrinciple + (p.dropInsight ? '\n\n' + p.dropInsight : '');
+    document.getElementById('outReel').textContent = p.reelScript;
+
+    var rem = 10 - (dn % 10) || 10;
+    document.getElementById('outDropNum').textContent = 'DROP #' + dn + '   |   ' + rem + ' drops to your next Golden Thread';
+
+    hide('loadingState');
+    show('step3');
+  })
+  .catch(function(e){
+    hide('loadingState');
+    show('step2');
+    alert('Something went wrong: ' + e.message + '\n\nCheck your API key in the .env file and restart the server.');
+    console.error(e);
+  });
+}
+
+function copyEl(id,btn){
+  var el = document.getElementById(id);
+  if(!el)return;
+  navigator.clipboard.writeText(el.textContent).then(function(){
+    var o = btn.textContent;
+    btn.textContent = 'Copied';
+    setTimeout(function(){btn.textContent=o;},2000);
+  });
+}
+
+function saveToVault(){
+  if(!cur)return;
+  var vault = gv();
+  if(vault.find(function(d){return d.id===cur.id;})){return;}
+  var words = (cur.principleName+' '+cur.rawThought+' '+(cur.threadSuggestion||'')).toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>4;});
+  var best=null, bs=0;
+  vault.forEach(function(d){
+    var dw = ((d.principleName||'')+' '+(d.rawThought||'')+' '+(d.threadSuggestion||'')).toLowerCase().split(/[^a-z]+/).filter(function(w){return w.length>4;});
+    var shared = words.filter(function(w){return dw.indexOf(w)>=0;}).length;
+    var sc = shared/Math.max(words.length,1);
+    if(sc>bs&&sc>0.2){bs=sc;best=d;}
+  });
+  if(best){
+    if(confirm('Similar to: ' + best.principleName + ' - Link to thread?')){
+      cur.threadId = best.threadId || String(best.id);
+      cur.threadName = best.threadName || best.threadSuggestion || best.principleName;
+    }
+  }
+  vault.push(cur);
+  sv(vault);
+  var btn = document.getElementById('saveBtn');
+  btn.textContent = 'Saved to Vault';
+  btn.style.background = 'var(--green)';
+  btn.style.color = 'white';
+  setTimeout(function(){btn.textContent='Save to Vault';btn.style.background='var(--blue)';btn.style.color='var(--navy-dark)';},2000);
+}
+
+function exportVault(){
+  var vault = gv();
+  if(!vault.length){alert('No drops to export.');return;}
+  var blob = new Blob([JSON.stringify(vault,null,2)],{type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'depth-drops-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+}
+
+function renderVault(){
+  show('vaultWrap');
+  hide('vaultDetail');
+  var vault = gv();
+  var el = document.getElementById('vaultWrap');
+  if(!vault.length){
+    el.innerHTML = '<div class="vault-empty">NO DROPS YET<br><br>Authenticate your first principle and save it.</div>';
+    return;
+  }
+  var threadMap = {};
+  vault.forEach(function(d){
+    var tid = d.threadId || String(d.id);
+    if(!threadMap[tid]) threadMap[tid] = {id:tid, drops:[], name:d.threadName||d.threadSuggestion||d.principleName, category:d.category||'General'};
+    threadMap[tid].drops.push(d);
+  });
+  var catMap = {};
+  Object.values(threadMap).forEach(function(t){
+    var c = t.category;
+    if(!catMap[c]) catMap[c] = [];
+    catMap[c].push(t);
+  });
+  var avg = Math.round(vault.reduce(function(a,d){return a+(d.totalScore||0);},0)/vault.length);
+  var complete = Object.values(threadMap).filter(function(t){return t.drops.length>=10;}).length;
+  var parts = [];
+  parts.push('<div class="vault-stats">');
+  parts.push('<div class="vault-stat"><div class="vault-stat-num">'+vault.length+'</div><div class="vault-stat-lbl">Drops</div></div>');
+  parts.push('<div class="vault-stat"><div class="vault-stat-num">'+avg+'%</div><div class="vault-stat-lbl">Avg Score</div></div>');
+  parts.push('<div class="vault-stat"><div class="vault-stat-num">'+Object.keys(catMap).length+'</div><div class="vault-stat-lbl">Categories</div></div>');
+  parts.push('<div class="vault-stat"><div class="vault-stat-num">'+complete+'</div><div class="vault-stat-lbl">Threads Done</div></div>');
+  parts.push('</div>');
+  Object.entries(catMap).forEach(function(entry){
+    var cat = entry[0], threads = entry[1];
+    var catTotal = threads.reduce(function(a,t){return a+t.drops.length;},0);
+    parts.push('<div style="width:100%;max-width:680px;margin-bottom:8px;">');
+    parts.push('<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">');
+    parts.push('<div style="font-size:13px;font-weight:700;color:var(--white);">'+cat+'</div>');
+    parts.push('<div style="font-size:9px;letter-spacing:2px;color:var(--blue);background:var(--blue-dim);border:1px solid var(--border-blue);border-radius:100px;padding:3px 10px;text-transform:uppercase;">'+catTotal+' Drop'+(catTotal!==1?'s':'')+'</div>');
+    parts.push('</div>');
+    threads.forEach(function(thread){
+      var cnt = thread.drops.length;
+      var isDone = cnt >= 10;
+      var filled = Math.min(cnt, 10);
+      var dots = '';
+      for(var x=0;x<10;x++) dots += '<div class="gt-dot'+(x<filled?(isDone?' done':' filled'):'')+'"></div>';
+      if(cnt > 1){
+        parts.push('<div style="background:var(--navy);border:1px solid '+(isDone?'var(--green)':'var(--border)')+';border-radius:14px;padding:18px;margin-bottom:10px;">');
+        if(isDone) parts.push('<div style="background:rgba(39,174,96,0.15);border:1px solid var(--green);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:#7dcea0;text-align:center;letter-spacing:1px;text-transform:uppercase;">GOLDEN THREAD COMPLETE - READY FOR PHASE 2</div>');
+        parts.push('<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">');
+        parts.push('<div style="font-size:13px;font-weight:700;color:var(--white);">'+thread.name+'</div>');
+        parts.push('BTN_PLACEHOLDER_'+thread.id);
+        parts.push('</div>');
+        parts.push('<div class="gt-dots">'+dots+'</div>');
+        parts.push('<div style="font-size:11px;color:var(--muted);margin-top:8px;">'+filled+'/10 to Golden Thread</div>');
+        parts.push('</div>');
+      } else {
+        var d = thread.drops[0];
+        parts.push('<div class="vault-item" onclick="renderDetail('+d.id+')">');
+        parts.push('<div class="vi-top"><div class="vi-name">'+d.principleName+'</div><div class="vi-score" style="color:'+col(d.totalScore)+'">'+d.totalScore+'%</div></div>');
+        parts.push('<div class="vi-thought">"'+d.rawThought+'"</div>');
+        parts.push('<div class="vi-meta"><div class="vi-tag">Drop #'+d.dropNum+'</div><div class="vi-tag">'+d.date+'</div></div>');
+        parts.push('</div>');
+      }
+    });
+    parts.push('</div>');
+    parts.push('<hr style="border:none;border-top:1px solid var(--border);margin:16px 0;width:100%;max-width:680px;">');
+  });
+  el.innerHTML = parts.join('');
+  var placeholders = el.innerHTML.match(/BTN_PLACEHOLDER_[^\s<"]+/g);
+  if(placeholders){
+    placeholders.forEach(function(ph){
+      var tid = ph.replace('BTN_PLACEHOLDER_','');
+      var threadMap2 = {};
+      vault.forEach(function(d){var t=d.threadId||String(d.id);if(!threadMap2[t])threadMap2[t]={id:t,drops:[]};threadMap2[t].drops.push(d);});
+      var cnt2 = threadMap2[tid] ? threadMap2[tid].drops.length : 0;
+      el.innerHTML = el.innerHTML.replace(ph, '<button class="back-btn" style="margin:0;" onclick="renderThread(\'' + tid + '\')">'+cnt2+' drops</button>');
+    });
+  }
+}
+
+function renderThread(tid){
+  var vault = gv();
+  var drops = vault.filter(function(d){return (d.threadId||String(d.id))===tid;});
+  show('vaultWrap');
+  hide('vaultDetail');
+  var el = document.getElementById('vaultWrap');
+  var html = '<button class="back-btn" onclick="renderVault()">&#8592; Back to Vault</button>';
+  drops.slice().reverse().forEach(function(d){
+    html += '<div class="vault-item" onclick="renderDetail('+d.id+')">'
+      + '<div class="vi-top"><div class="vi-name">'+d.principleName+'</div><div class="vi-score" style="color:'+col(d.totalScore)+'">'+d.totalScore+'%</div></div>'
+      + '<div class="vi-thought">"'+d.rawThought+'"</div>'
+      + '<div class="vi-meta"><div class="vi-tag">Drop #'+d.dropNum+'</div><div class="vi-tag">'+d.date+'</div></div>'
+      + '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderDetail(id){
+  var vault = gv();
+  var d = vault.find(function(x){return x.id===id;});
+  if(!d)return;
+  hide('vaultWrap');
+  show('vaultDetail');
+  var sc = Array.isArray(d.scripture)?d.scripture:(d.scripture?[d.scripture]:[]);
+  var dlbls = {coherence:'Logical Coherence',realWorldProof:'Real-World Proof',biblicalAlignment:'Biblical Alignment',originality:'Originality / Voice',relevance:'Relevance Today'};
+  document.getElementById('vaultDetail').innerHTML =
+    '<button class="back-btn" onclick="renderVault()">&#8592; Back to Vault</button>'
+    +'<div class="output-block" style="margin-bottom:16px;"><div class="out-label">Drop #'+d.dropNum+' - '+d.date+'</div><div class="principle-name">'+d.principleName+'</div><div style="font-style:italic;font-size:14px;color:var(--blue-light);margin-top:10px;font-weight:300;">"'+d.rawThought+'"</div></div>'
+    +'<div class="score-card" style="margin-bottom:16px;"><div class="card-label">Authentication Score</div><div class="total-score-wrap"><div><div class="total-score-label">Total</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">'+d.verdict+'</div></div><div class="total-score-num" style="color:'+col(d.totalScore)+'">'+d.totalScore+'%</div></div>'
+    +['coherence','realWorldProof','biblicalAlignment','originality','relevance'].map(function(k){var v=d.scores?d.scores[k]||0:0;return '<div class="score-row"><div class="score-row-label">'+dlbls[k]+'</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:'+v+'%;background:'+col(v)+';"></div></div><div class="score-row-num" style="color:'+col(v)+'">'+v+'%</div></div>';}).join('')+'</div>'
+    +(sc.length?'<div class="output-block" style="margin-bottom:16px;"><div class="out-label">Scripture - NASB and NKJV</div>'+sc.map(function(v){return '<div class="scripture-block"><div class="scripture-ref">'+v.reference+' - '+v.translation+'</div><div class="scripture-text">'+v.verse+'</div></div>';}).join('')+'<div style="font-size:13px;color:var(--muted);margin-top:10px;">'+(sc[0]&&sc[0].alignmentNote||'')+'</div></div>':'')
+    +'<div class="output-block" style="margin-bottom:16px;"><div class="out-label">The Authenticated Principle</div><div class="output-text" id="vdp">'+d.authenticatedPrinciple+(d.dropInsight?'\n\n'+d.dropInsight:'')+'</div><div class="btn-row"><button class="copy-btn" onclick="copyEl(\'vdp\',this)">Copy</button></div></div>'
+    +'<div class="output-block" style="margin-bottom:16px;"><div class="out-label">Reel Script</div><div class="reel-script" id="vdr">'+d.reelScript+'</div><div class="btn-row"><button class="copy-btn" onclick="copyEl(\'vdr\',this)">Copy Script</button></div></div>'
+    +'<button class="del-btn" onclick="delDrop('+d.id+')">Delete This Drop</button>';
+}
+
+function delDrop(id){
+  if(!confirm('Delete this drop? Cannot be undone.'))return;
+  sv(gv().filter(function(d){return d.id!==id;}));
+  renderVault();
+}
+
+function resetAll(){
+  cur = null;
+  document.getElementById('rawThought').value = '';
+  ['q1','q2','q3','q4','q5'].forEach(function(id){document.getElementById(id).value='';});
+  hide('step3');
+  hide('warningBlock');
+  hide('scriptureBlock');
+  show('step1');
+}
+</script>
+</body>
+</html>

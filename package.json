@@ -1,0 +1,15 @@
+{
+  "name": "depth-drops",
+  "version": "1.0.0",
+  "description": "Depth Drops – Wisdom Capture & Authentication System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1",
+    "@anthropic-ai/sdk": "^0.24.3"
+  }
+}
